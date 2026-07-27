@@ -132,38 +132,18 @@ class BuildingTheEngineBody extends HTMLElement {
           font-size: 15px;
           color: #444;
         }
-        .bte-cta {
-          margin-top: 28px;
-          padding: 20px 24px;
-          background: #0b2545;
-          border-radius: 4px;
-          text-align: center;
-        }
-        .bte-cta-label {
+        .bte-footer {
+          margin-top: 30px;
+          padding-top: 20px;
+          border-top: 1px solid #d8cdb8;
           font-family: 'Helvetica Neue', Arial, sans-serif;
-          font-weight: 700;
-          letter-spacing: 1px;
-          text-transform: uppercase;
-          font-size: 12px;
-          color: #c9a24b;
-          margin-bottom: 8px;
-        }
-        .bte-cta-text {
-          font-family: 'Helvetica Neue', Arial, sans-serif;
-          font-size: 15px;
-          color: #f5f0e6;
-          margin-bottom: 14px;
-        }
-        .bte-cta-button {
-          display: inline-block;
-          font-family: 'Helvetica Neue', Arial, sans-serif;
-          font-weight: 700;
           font-size: 14px;
-          color: #0b2545;
-          background: #c9a24b;
-          padding: 10px 22px;
-          border-radius: 3px;
-          text-decoration: none;
+          line-height: 1.6;
+          color: #5a5348;
+        }
+        .bte-footer a {
+          color: #a3781f;
+          text-decoration: underline;
         }
       </style>
       <div class="bte-container">
@@ -176,18 +156,16 @@ class BuildingTheEngineBody extends HTMLElement {
           </div>
         ` : ''}
 
+        <div class="bte-footer">
+          Building an AI Growth Engine from Zero is being documented at <a href="https://www.ownh2o.com" target="_blank" rel="noopener">ownH2O.com</a>, where readers can follow the build, explore Caribbean Water Technologies and SHORES Premium Boxed Water, and understand the broader growth campaign behind the company. Follow the next chapter—and share the series with someone who may find the journey valuable.
+        </div>
+
         ${nextTeaserText ? `
           <div class="bte-next">
             <div class="bte-next-label">Next</div>
             <div class="bte-next-text">${nextTeaserText}</div>
           </div>
         ` : ''}
-
-        <div class="bte-cta">
-          <div class="bte-cta-label">Follow the Log</div>
-          <div class="bte-cta-text">New entries most days, in real time.</div>
-          <a class="bte-cta-button" href="https://www.ownh2o.com" target="_blank" rel="noopener">See the Full Story</a>
-        </div>
       </div>
     `;
   }
