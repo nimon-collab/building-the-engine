@@ -195,3 +195,4 @@ class BehindTheRaiseBody extends HTMLElement {
 }
 
 customElements.define('building-the-engine-body', BehindTheRaiseBody);
+console.log('Behind the Raise custom element loaded');
