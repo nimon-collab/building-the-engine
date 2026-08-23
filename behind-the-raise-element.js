@@ -11,90 +11,107 @@ class BehindTheRaiseBody extends HTMLElement {
     this.render();
   }
 
-  parseContent(text) {
+  buildParagraphs(text) {
     if (!text) return '';
 
-    const lines = text.split('\n');
-    let html = '';
+    // Normalize whitespace first.
+    const cleanText = text
+      .replace(/\r/g, '')
+      .replace(/\n+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
 
-    let paragraphLines = [];
-    let sentenceCount = 0;
+    if (!cleanText) return '';
+
+    // Split the prose into sentences.
+    const sentences =
+      cleanText.match(/[^.!?]+[.!?]+(?:["']+)?|[^.!?]+$/g) || [cleanText];
+
+    let html = '';
+    let paragraph = [];
     let characterCount = 0;
 
     const flushParagraph = () => {
-      if (paragraphLines.length === 0) return;
+      if (paragraph.length === 0) return;
 
-      html += `
-        <p class="btr-paragraph">
-          ${paragraphLines.join(' ')}
-        </p>
-      `;
+      html += `<p class="btr-paragraph">${paragraph.join(' ')}</p>`;
 
-      paragraphLines = [];
-      sentenceCount = 0;
+      paragraph = [];
       characterCount = 0;
     };
 
-    lines.forEach((rawLine) => {
-      const line = rawLine.trim();
+    sentences.forEach((sentence) => {
+      const cleanSentence = sentence.trim();
 
-      // Blank lines are treated as soft paragraph breaks.
-      // We only create a new paragraph once enough prose has accumulated.
-      if (line === '') {
-        if (sentenceCount >= 3 || characterCount >= 320) {
-          flushParagraph();
-        }
-        return;
-      }
+      if (!cleanSentence) return;
 
-      // Section heading
-      if (line.startsWith('##')) {
-        flushParagraph();
+      paragraph.push(cleanSentence);
+      characterCount += cleanSentence.length;
 
-        const headerText = line.replace(/^##\s*/, '');
-
-        html += `
-          <h2 class="btr-header">
-            ${headerText}
-          </h2>
-        `;
-
-        return;
-      }
-
-      // Quote
-      if (line.startsWith('>')) {
-        flushParagraph();
-
-        const quoteText = line.replace(/^>\s*/, '');
-
-        html += `
-          <blockquote class="btr-quote">
-            ${quoteText}
-          </blockquote>
-        `;
-
-        return;
-      }
-
-      paragraphLines.push(line);
-
-      characterCount += line.length;
-
-      // Count sentence-ending punctuation.
-      const endings = line.match(/[.!?](?:["']?)$/);
-
-      if (endings) {
-        sentenceCount += 1;
-      }
-
-      // Prevent paragraphs from becoming excessively long.
-      if (sentenceCount >= 4 || characterCount >= 450) {
+      // Aim for natural 3–4 sentence paragraphs.
+      if (paragraph.length >= 4 || characterCount >= 420) {
         flushParagraph();
       }
     });
 
     flushParagraph();
+
+    return html;
+  }
+
+  parseContent(text) {
+    if (!text) return '';
+
+    const lines = text.replace(/\r/g, '').split('\n');
+
+    let html = '';
+    let proseBuffer = [];
+
+    const flushProse = () => {
+      if (proseBuffer.length === 0) return;
+
+      const proseText = proseBuffer.join(' ').trim();
+
+      if (proseText) {
+        html += this.buildParagraphs(proseText);
+      }
+
+      proseBuffer = [];
+    };
+
+    lines.forEach((rawLine) => {
+      const line = rawLine.trim();
+
+      // Blank CMS lines are ignored.
+      if (!line) {
+        return;
+      }
+
+      // Preserve section headings.
+      if (line.startsWith('##')) {
+        flushProse();
+
+        const headerText = line.replace(/^##\s*/, '');
+
+        html += `<h2 class="btr-header">${headerText}</h2>`;
+        return;
+      }
+
+      // Preserve quotations.
+      if (line.startsWith('>')) {
+        flushProse();
+
+        const quoteText = line.replace(/^>\s*/, '');
+
+        html += `<blockquote class="btr-quote">${quoteText}</blockquote>`;
+        return;
+      }
+
+      // Everything else becomes normal prose.
+      proseBuffer.push(line);
+    });
+
+    flushProse();
 
     return html;
   }
@@ -126,7 +143,7 @@ class BehindTheRaiseBody extends HTMLElement {
         .btr-paragraph {
           font-size: 17px;
           line-height: 1.75;
-          margin: 0 0 20px;
+          margin: 0 0 22px;
         }
 
         .btr-quote {
@@ -158,7 +175,7 @@ class BehindTheRaiseBody extends HTMLElement {
           margin-bottom: 12px;
         }
 
-        .btr-takeaway-body p {
+        .btr-takeaway-body .btr-paragraph {
           font-size: 16px;
           line-height: 1.7;
           margin: 0 0 14px;
@@ -208,7 +225,9 @@ class BehindTheRaiseBody extends HTMLElement {
           ${bodyHtml}
         </div>
 
-        ${takeawayText ? `
+        ${
+          takeawayText
+            ? `
           <div class="btr-takeaway">
             <div class="btr-takeaway-label">
               Founder Takeaway
@@ -218,7 +237,9 @@ class BehindTheRaiseBody extends HTMLElement {
               ${takeawayHtml}
             </div>
           </div>
-        ` : ''}
+        `
+            : ''
+        }
 
         <div class="btr-footer">
           <strong>Behind the Raise</strong> is an ongoing series exploring the questions,
@@ -231,7 +252,9 @@ class BehindTheRaiseBody extends HTMLElement {
           >ownH2O.com</a>.
         </div>
 
-        ${nextTeaserText ? `
+        ${
+          nextTeaserText
+            ? `
           <div class="btr-next">
             <div class="btr-next-label">
               Next
@@ -241,7 +264,9 @@ class BehindTheRaiseBody extends HTMLElement {
               ${nextTeaserText}
             </div>
           </div>
-        ` : ''}
+        `
+            : ''
+        }
 
       </div>
     `;
