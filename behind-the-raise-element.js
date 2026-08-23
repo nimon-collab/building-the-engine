@@ -16,44 +16,86 @@ class BehindTheRaiseBody extends HTMLElement {
 
     const lines = text.split('\n');
     let html = '';
+
     let paragraphLines = [];
+    let sentenceCount = 0;
+    let characterCount = 0;
 
     const flushParagraph = () => {
-      if (paragraphLines.length > 0) {
-        html += `<p class="btr-paragraph">${paragraphLines.join(' ')}</p>`;
-        paragraphLines = [];
-      }
+      if (paragraphLines.length === 0) return;
+
+      html += `
+        <p class="btr-paragraph">
+          ${paragraphLines.join(' ')}
+        </p>
+      `;
+
+      paragraphLines = [];
+      sentenceCount = 0;
+      characterCount = 0;
     };
 
     lines.forEach((rawLine) => {
       const line = rawLine.trim();
 
-      // Ignore blank lines instead of turning every sentence
-      // into a separate paragraph.
+      // Blank lines are treated as soft paragraph breaks.
+      // We only create a new paragraph once enough prose has accumulated.
       if (line === '') {
+        if (sentenceCount >= 3 || characterCount >= 320) {
+          flushParagraph();
+        }
         return;
       }
 
-      // Section headings beginning with ##
+      // Section heading
       if (line.startsWith('##')) {
         flushParagraph();
+
         const headerText = line.replace(/^##\s*/, '');
-        html += `<h2 class="btr-header">${headerText}</h2>`;
+
+        html += `
+          <h2 class="btr-header">
+            ${headerText}
+          </h2>
+        `;
+
         return;
       }
 
-      // Quotes beginning with >
+      // Quote
       if (line.startsWith('>')) {
         flushParagraph();
+
         const quoteText = line.replace(/^>\s*/, '');
-        html += `<blockquote class="btr-quote">${quoteText}</blockquote>`;
+
+        html += `
+          <blockquote class="btr-quote">
+            ${quoteText}
+          </blockquote>
+        `;
+
         return;
       }
 
       paragraphLines.push(line);
+
+      characterCount += line.length;
+
+      // Count sentence-ending punctuation.
+      const endings = line.match(/[.!?](?:["']?)$/);
+
+      if (endings) {
+        sentenceCount += 1;
+      }
+
+      // Prevent paragraphs from becoming excessively long.
+      if (sentenceCount >= 4 || characterCount >= 450) {
+        flushParagraph();
+      }
     });
 
     flushParagraph();
+
     return html;
   }
 
@@ -78,26 +120,28 @@ class BehindTheRaiseBody extends HTMLElement {
           font-weight: 700;
           font-size: 24px;
           color: #0b2545;
-          margin: 28px 0 14px;
+          margin: 32px 0 16px;
         }
 
         .btr-paragraph {
           font-size: 17px;
-          margin: 0 0 16px;
+          line-height: 1.75;
+          margin: 0 0 20px;
         }
 
         .btr-quote {
           border-left: 4px solid #c9a24b;
-          margin: 24px 0;
-          padding: 10px 20px;
+          margin: 28px 0;
+          padding: 12px 20px;
           font-style: italic;
           font-size: 19px;
+          line-height: 1.65;
           color: #333;
           background: #faf7ef;
         }
 
         .btr-takeaway {
-          margin-top: 32px;
+          margin-top: 36px;
           padding: 22px 24px;
           background: #f0e6cf;
           border: 1px solid #c9a24b;
@@ -111,12 +155,13 @@ class BehindTheRaiseBody extends HTMLElement {
           text-transform: uppercase;
           font-size: 13px;
           color: #a3781f;
-          margin-bottom: 10px;
+          margin-bottom: 12px;
         }
 
         .btr-takeaway-body p {
           font-size: 16px;
-          margin: 0 0 12px;
+          line-height: 1.7;
+          margin: 0 0 14px;
         }
 
         .btr-next {
@@ -137,11 +182,12 @@ class BehindTheRaiseBody extends HTMLElement {
 
         .btr-next-text {
           font-size: 15px;
+          line-height: 1.6;
           color: #444;
         }
 
         .btr-footer {
-          margin-top: 30px;
+          margin-top: 32px;
           padding-top: 20px;
           border-top: 1px solid #d8cdb8;
           font-family: 'Helvetica Neue', Arial, sans-serif;
@@ -164,7 +210,10 @@ class BehindTheRaiseBody extends HTMLElement {
 
         ${takeawayText ? `
           <div class="btr-takeaway">
-            <div class="btr-takeaway-label">Founder Takeaway</div>
+            <div class="btr-takeaway-label">
+              Founder Takeaway
+            </div>
+
             <div class="btr-takeaway-body">
               ${takeawayHtml}
             </div>
@@ -175,13 +224,22 @@ class BehindTheRaiseBody extends HTMLElement {
           <strong>Behind the Raise</strong> is an ongoing series exploring the questions,
           decisions, misconceptions, missed opportunities, and real-world thinking
           behind equity crowdfunding. Follow the series at
-          <a href="https://www.ownh2o.com" target="_blank" rel="noopener">ownH2O.com</a>.
+          <a
+            href="https://www.ownh2o.com"
+            target="_blank"
+            rel="noopener"
+          >ownH2O.com</a>.
         </div>
 
         ${nextTeaserText ? `
           <div class="btr-next">
-            <div class="btr-next-label">Next</div>
-            <div class="btr-next-text">${nextTeaserText}</div>
+            <div class="btr-next-label">
+              Next
+            </div>
+
+            <div class="btr-next-text">
+              ${nextTeaserText}
+            </div>
           </div>
         ` : ''}
 
@@ -190,5 +248,9 @@ class BehindTheRaiseBody extends HTMLElement {
   }
 }
 
-customElements.define('behind-the-raise-body', BehindTheRaiseBody);
+customElements.define(
+  'behind-the-raise-body',
+  BehindTheRaiseBody
+);
+
 console.log('Behind the Raise custom element loaded');
