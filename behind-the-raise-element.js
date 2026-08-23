@@ -16,48 +16,44 @@ class BehindTheRaiseBody extends HTMLElement {
 
     const lines = text.split('\n');
     let html = '';
-    let inParagraph = false;
+    let paragraphLines = [];
 
-    const closeParagraph = () => {
-      if (inParagraph) {
-        html += '</p>';
-        inParagraph = false;
+    const flushParagraph = () => {
+      if (paragraphLines.length > 0) {
+        html += `<p class="btr-paragraph">${paragraphLines.join(' ')}</p>`;
+        paragraphLines = [];
       }
     };
 
     lines.forEach((rawLine) => {
       const line = rawLine.trim();
 
+      // Ignore blank lines instead of turning every sentence
+      // into a separate paragraph.
       if (line === '') {
-        closeParagraph();
         return;
       }
 
+      // Section headings beginning with ##
       if (line.startsWith('##')) {
-        closeParagraph();
+        flushParagraph();
         const headerText = line.replace(/^##\s*/, '');
         html += `<h2 class="btr-header">${headerText}</h2>`;
         return;
       }
 
+      // Quotes beginning with >
       if (line.startsWith('>')) {
-        closeParagraph();
+        flushParagraph();
         const quoteText = line.replace(/^>\s*/, '');
         html += `<blockquote class="btr-quote">${quoteText}</blockquote>`;
         return;
       }
 
-      if (!inParagraph) {
-        html += '<p class="btr-paragraph">';
-        inParagraph = true;
-      } else {
-        html += ' ';
-      }
-
-      html += line;
+      paragraphLines.push(line);
     });
 
-    closeParagraph();
+    flushParagraph();
     return html;
   }
 
@@ -194,5 +190,5 @@ class BehindTheRaiseBody extends HTMLElement {
   }
 }
 
-customElements.define('building-the-engine-body', BehindTheRaiseBody);
+customElements.define('behind-the-raise-body', BehindTheRaiseBody);
 console.log('Behind the Raise custom element loaded');
