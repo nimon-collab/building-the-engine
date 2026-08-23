@@ -185,9 +185,7 @@ class BehindTheRaiseBody extends HTMLElement {
         ${nextTeaserText ? `
           <div class="btr-next">
             <div class="btr-next-label">Next</div>
-            <div class="btr-next-text">
-              ${nextTeaserText}
-            </div>
+            <div class="btr-next-text">${nextTeaserText}</div>
           </div>
         ` : ''}
 
