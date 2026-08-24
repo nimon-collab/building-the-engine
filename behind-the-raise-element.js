@@ -14,7 +14,6 @@ class BehindTheRaiseBody extends HTMLElement {
   buildParagraphs(text) {
     if (!text) return '';
 
-    // Normalize whitespace first.
     const cleanText = text
       .replace(/\r/g, '')
       .replace(/\n+/g, ' ')
@@ -23,7 +22,6 @@ class BehindTheRaiseBody extends HTMLElement {
 
     if (!cleanText) return '';
 
-    // Split the prose into sentences.
     const sentences =
       cleanText.match(/[^.!?]+[.!?]+(?:["']+)?|[^.!?]+$/g) || [cleanText];
 
@@ -48,7 +46,6 @@ class BehindTheRaiseBody extends HTMLElement {
       paragraph.push(cleanSentence);
       characterCount += cleanSentence.length;
 
-      // Aim for natural 3–4 sentence paragraphs.
       if (paragraph.length >= 4 || characterCount >= 420) {
         flushParagraph();
       }
@@ -82,12 +79,10 @@ class BehindTheRaiseBody extends HTMLElement {
     lines.forEach((rawLine) => {
       const line = rawLine.trim();
 
-      // Blank CMS lines are ignored.
       if (!line) {
         return;
       }
 
-      // Preserve section headings.
       if (line.startsWith('##')) {
         flushProse();
 
@@ -97,7 +92,6 @@ class BehindTheRaiseBody extends HTMLElement {
         return;
       }
 
-      // Preserve quotations.
       if (line.startsWith('>')) {
         flushProse();
 
@@ -107,7 +101,6 @@ class BehindTheRaiseBody extends HTMLElement {
         return;
       }
 
-      // Everything else becomes normal prose.
       proseBuffer.push(line);
     });
 
@@ -126,16 +119,28 @@ class BehindTheRaiseBody extends HTMLElement {
 
     this.innerHTML = `
       <style>
+        * {
+          box-sizing: border-box;
+        }
+
         .btr-container {
+          width: 100%;
+          max-width: 100%;
           font-family: 'Georgia', serif;
           color: #1a2b3c;
           line-height: 1.7;
+        }
+
+        .btr-body {
+          width: 100%;
+          max-width: 100%;
         }
 
         .btr-header {
           font-family: 'Helvetica Neue', Arial, sans-serif;
           font-weight: 700;
           font-size: 24px;
+          line-height: 1.3;
           color: #0b2545;
           margin: 32px 0 16px;
         }
@@ -216,6 +221,58 @@ class BehindTheRaiseBody extends HTMLElement {
         .btr-footer a {
           color: #a3781f;
           text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+          .btr-container {
+            width: 100%;
+            max-width: 100%;
+          }
+
+          .btr-paragraph {
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0 0 18px;
+          }
+
+          .btr-header {
+            font-size: 21px;
+            line-height: 1.25;
+            margin: 28px 0 14px;
+          }
+
+          .btr-quote {
+            font-size: 17px;
+            line-height: 1.55;
+            margin: 22px 0;
+            padding: 10px 16px;
+          }
+
+          .btr-takeaway {
+            margin-top: 28px;
+            padding: 18px;
+          }
+
+          .btr-takeaway-body .btr-paragraph {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 14px;
+          }
+
+          .btr-footer {
+            font-size: 13px;
+            line-height: 1.55;
+            margin-top: 28px;
+          }
+
+          .btr-next {
+            margin-top: 28px;
+          }
+
+          .btr-next-text {
+            font-size: 14px;
+            line-height: 1.55;
+          }
         }
       </style>
 
